@@ -67,7 +67,9 @@
   #cong { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:20; opacity:0; overflow:hidden; }
   #cong .box { background:rgba(46,125,50,.96); color:#fff; padding:24px 28px; border-radius:22px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.35); max-width:92vw; }
   #cong.gold .box { background:linear-gradient(135deg,#f9a825,#e65100); }
-  #cong .big { font-size:1.5rem; font-weight:900; }
+  #cong .num { font-size:5rem; font-weight:900; line-height:1; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  #cong.gold .num { font-size:6rem; }
+  #cong .big { font-size:1.5rem; font-weight:900; margin-top:4px; }
   #cong.gold .big { font-size:1.7rem; }
   #cong .sub { font-size:.8rem; margin-top:6px; }
   #cong .cf { position:absolute; font-size:1.6rem; opacity:0; left:50%; top:50%; }
@@ -95,25 +97,7 @@
 </header>
 
 <main>
-  <div class="card" style="padding:10px 14px">
-    <div class="row">
-      <div><label style="margin-top:0">ദിവസം</label><select id="day"></select></div>
-      <div><label style="margin-top:0">വണ്ടി നമ്പർ</label><input type="text" id="vehicle" placeholder="KL 00 A 0000"></div>
-    </div>
-  </div>
-
   <div id="banner" class="banner" style="display:none">പഴയ ദിവസം കാണുകയാണ്. പുതിയത് ചേർക്കാൻ "ഇന്ന്" തിരഞ്ഞെടുക്കുക.</div>
-
-  <!-- Diesel -->
-  <div class="card" id="dieselCard">
-    <h2>⛽ ഡീസൽ അടിച്ചത്</h2>
-    <div class="row">
-      <input type="number" inputmode="decimal" id="dl" placeholder="ലിറ്റർ">
-      <input type="number" inputmode="decimal" id="da" placeholder="തുക ₹">
-    </div>
-    <button class="amber" id="dsave" style="margin-top:10px">ഡീസൽ സേവ്</button>
-    <div id="dlist" style="margin-top:10px"></div>
-  </div>
 
   <!-- Trip entry -->
   <div class="card" id="tripCard">
@@ -132,6 +116,24 @@
     <div style="text-align:center;margin-top:10px"><button class="small grey" id="editnames">പേരുകൾ മായ്ക്കാൻ ✕</button></div>
   </div>
 
+  <div class="card" style="padding:10px 14px">
+    <div class="row">
+      <div><label style="margin-top:0">ദിവസം</label><select id="day"></select></div>
+      <div><label style="margin-top:0">വണ്ടി നമ്പർ</label><input type="text" id="vehicle" placeholder="KL 00 A 0000"></div>
+    </div>
+  </div>
+
+  <!-- Diesel -->
+  <div class="card" id="dieselCard">
+    <h2>⛽ ഡീസൽ അടിച്ചത്</h2>
+    <div class="row">
+      <input type="number" inputmode="decimal" id="dl" placeholder="ലിറ്റർ">
+      <input type="number" inputmode="decimal" id="da" placeholder="തുക ₹">
+    </div>
+    <button class="amber" id="dsave" style="margin-top:10px">ഡീസൽ സേവ്</button>
+    <div id="dlist" style="margin-top:10px"></div>
+  </div>
+
   <div class="row" style="margin-bottom:14px">
     <button class="green" id="wa">📤 WhatsApp</button>
     <button class="grey" id="copy">📋 കോപ്പി</button>
@@ -146,7 +148,7 @@
   </div>
 </main>
 <div class="toast" id="toast"></div>
-<div id="cong"><div class="box"><div class="big" id="congBig"></div><div class="sub" id="congN"></div></div></div>
+<div id="cong"><div class="box"><div class="num" id="congNum"></div><div class="big" id="congBig"></div><div class="sub" id="congN"></div></div></div>
 
 <script>
 const TK='trips_v1', DK='diesel_v1', PK='places_v1', NK='people_v1';
@@ -308,7 +310,8 @@ function congrats(n, time) {
   c.querySelectorAll('.cf').forEach(e => e.remove());
   void c.offsetWidth;                             // restart the animation
   $('congBig').textContent = milestone ? '🏆 ' + MILE_MSG[level] + '! 🏆' : CONG_MSG[n % CONG_MSG.length];
-  $('congN').textContent = (milestone ? n + ' ട്രിപ്പ് തികഞ്ഞു · ' : '') + 'ട്രിപ്പ് ' + n + ' സേവ് ചെയ്തു ✔  ' + time;
+  $('congNum').textContent = n;
+  $('congN').textContent = 'ട്രിപ്പ് സേവ് ചെയ്തു ✔  ' + time;
   if (milestone) {
     const b = 523 * (1 + level * 0.12);           // jingle gets higher with each level
     tones([[b, 0, .18], [b*1.25, .12, .18], [b*1.5, .24, .18], [b*2, .36, .45]]);
