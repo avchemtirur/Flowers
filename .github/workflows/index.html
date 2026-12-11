@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#c62828">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Flowers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#c62828; --dark:#1b1b1b; --bg:#f1f1f1; --card:#fff; --green:#2e7d32; --amber:#e65100; --grey:#555; }
+  html { font-size: 24px; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:system-ui,-apple-system,"Noto Sans Malayalam",sans-serif; background:var(--bg); color:var(--dark); font-size:1rem; padding-bottom:80px; }
+  header { background:var(--red); color:#fff; padding:0 14px; min-height:4.4rem; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5; }
+  header img { width:2.2rem; height:2.2rem; border-radius:10px; }
+  header .t { flex:none; align-self:stretch; margin-left:22vw; background:#111; padding:4px 14px; display:flex; flex-direction:column; justify-content:center; align-items:center; line-height:1.15; border-radius:0; }
+  header h1 { font-size:1.1rem; margin:0; }
+  header h1.logo { display:inline-block; background:none; padding:0; font-family:"Alfa Slab One","Rockwell","Clarendon","Roboto Slab",Georgia,serif; font-weight:900; font-size:1.05rem; letter-spacing:1px; line-height:1.25; }
+  .logo i { font-style:normal; color:var(--c); text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff; }
+  header .d { font-size:.7rem; opacity:.9; }
+  header .count { background:#fff; color:var(--red); border-radius:30px; padding:2px 16px; font-weight:800; font-size:1.2rem; }
+  main { padding:12px; max-width:700px; margin:auto; }
+  .card { background:var(--card); border-radius:16px; padding:14px; margin-bottom:14px; box-shadow:0 1px 5px rgba(0,0,0,.13); }
+  .card h2 { font-size:1rem; margin:0 0 6px; }
+  label { display:block; font-size:.7rem; color:#555; margin:10px 0 4px; }
+  input, select { width:100%; padding:12px; border:2px solid #ccc; border-radius:12px; font-size:1rem; font-family:inherit; background:#fff; }
+  input:focus { border-color:var(--red); outline:none; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; min-width:0; }
+  button { border:0; border-radius:14px; padding:14px; font-size:.95rem; font-weight:700; color:#fff; background:var(--red); width:100%; font-family:inherit; }
+  button:active { transform:scale(.98); opacity:.9; }
+  button.green { background:var(--green); }
+  button.grey { background:var(--grey); }
+  button.amber { background:var(--amber); }
+  button.small { padding:8px 14px; font-size:.7rem; width:auto; }
+  .save { font-size:1.2rem; padding:31px 20px; margin-top:12px; background:var(--green); box-shadow:0 4px 0 #1b5e20; }
+  .hint { font-size:.62rem; color:#777; margin-top:6px; text-align:center; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chip { background:#eee; border:2px solid #ddd; border-radius:30px; padding:8px 14px; font-size:.85rem; font-weight:600; }
+  .chip.sel { background:var(--red); border-color:var(--red); color:#fff; }
+  .chip .x { display:none; margin-left:8px; color:#b00; font-weight:900; }
+  .chip.sel .x { color:#fff; }
+  body.editing .chip .x { display:inline; }
+  .trip { border-left:6px solid var(--red); padding:10px 12px; }
+  .trip .top { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+  .trip .time { color:var(--red); font-size:.95rem; }
+  .trip .meta { margin-top:2px; line-height:1.35; font-size:.9rem; }
+  .trip .meta small { color:#777; }
+  .del { background:none; color:#b00; padding:4px 10px; width:auto; font-size:1rem; }
+  .dsl { border-left-color:var(--amber); }
+  .dsl .time { color:var(--amber); }
+  .empty { text-align:center; color:#888; padding:18px 10px; font-size:.85rem; }
+  .sum div { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eee; font-size:.85rem; }
+  .sum div b { color:var(--red); }
+  .banner { background:#fff3cd; color:#664d03; padding:12px; border-radius:12px; margin-bottom:14px; font-size:.8rem; text-align:center; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:12px 22px; border-radius:30px; opacity:0; transition:.3s; pointer-events:none; z-index:9; font-size:.9rem; white-space:nowrap; }
+  .toast.show { opacity:1; }
+  .sndbtn { margin-left:auto; width:2.2rem; height:2.2rem; padding:0; font-size:1.1rem; border-radius:50%; background:rgba(255,255,255,.22); }
+  /* bigger trip entry */
+  #tripCard h2 { font-size:1.3rem; }
+  #tripCard label { font-size:.9rem; margin-top:14px; }
+  #tripCard input { font-size:1.3rem; padding:15px 14px; }
+  #tripCard .chip { font-size:1.1rem; padding:10px 18px; }
+  input::placeholder { color:#bdbdbd; opacity:1; }
+
+  /* congrats animation (changes with trip number) */
+  #cong { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:20; opacity:0; overflow:hidden; }
+  #cong .box { background:rgba(46,125,50,.96); color:#fff; padding:24px 28px; border-radius:22px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.35); max-width:92vw; }
+  #cong.gold .box { background:linear-gradient(135deg,#f9a825,#e65100); }
+  #cong .num { font-size:5rem; font-weight:900; line-height:1; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  #cong.gold .num { font-size:6rem; }
+  #cong .big { font-size:1.5rem; font-weight:900; margin-top:4px; }
+  #cong.gold .big { font-size:1.7rem; }
+  #cong .sub { font-size:.8rem; margin-top:6px; }
+  #cong .cf { position:absolute; font-size:1.6rem; opacity:0; left:50%; top:50%; }
+  #cong.go { animation:congBox 1.5s ease forwards; }
+  #cong.go.long { animation-duration:2.6s; }
+  #cong.go .cf { animation:congFly 1.3s ease-out var(--d) forwards; }
+  #cong.v0.go .box { animation:cPop .6s cubic-bezier(.2,1.6,.4,1); }
+  #cong.v1.go .box { animation:cSlide .6s cubic-bezier(.2,1.2,.4,1); }
+  #cong.v2.go .box { animation:cSpin .8s cubic-bezier(.2,1.2,.4,1); }
+  #cong.v3.go .box { animation:cBounce .9s ease; }
+  @keyframes congBox { 0%{opacity:0} 8%{opacity:1} 85%{opacity:1} 100%{opacity:0} }
+  @keyframes cPop { 0%{transform:scale(.2)} 100%{transform:scale(1)} }
+  @keyframes cSlide { 0%{transform:translateX(-110vw)} 100%{transform:translateX(0)} }
+  @keyframes cSpin { 0%{transform:rotate(-540deg) scale(.1)} 100%{transform:rotate(0) scale(1)} }
+  @keyframes cBounce { 0%{transform:translateY(70vh)} 40%{transform:translateY(-40px)} 60%{transform:translateY(18px)} 80%{transform:translateY(-8px)} 100%{transform:translateY(0)} }
+  @keyframes congFly { 0%{opacity:1;transform:translate(-50%,-50%) scale(.6)} 100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.5) rotate(60deg)} }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <div class="t"><h1 class="logo"><i style="--c:#a64ca6">F</i><i style="--c:#d6334f">L</i><i style="--c:#ee4b35">O</i><i style="--c:#f7a520">W</i><i style="--c:#17b55a">E</i><i style="--c:#10c3c6">R</i><i style="--c:#1f9be3">S</i></h1><div class="d" id="hdate"></div></div>
+  <button class="sndbtn" id="snd" aria-label="sound">🔊</button>
+  <span class="count" id="count">0</span>
+</header>
+
+<main>
+  <div id="banner" class="banner" style="display:none">പഴയ ദിവസം കാണുകയാണ്. പുതിയത് ചേർക്കാൻ "ഇന്ന്" തിരഞ്ഞെടുക്കുക.</div>
+
+  <!-- Trip entry -->
+  <div class="card" id="tripCard">
+    <h2>🚛 ട്രിപ്പ് <small style="color:#c62828">· Red sand</small></h2>
+
+    <label>എങ്ങോട്ട് (സ്ഥലം)</label>
+    <input type="text" id="place" placeholder="സ്ഥലം" autocomplete="off">
+    <div class="chips" id="placeChips"></div>
+
+    <label>ആർക്ക്</label>
+    <input type="text" id="person" placeholder="പേര്" autocomplete="off">
+    <div class="chips" id="personChips"></div>
+
+    <button class="save" id="save">സേവ് ✔ ട്രിപ്പ് 1</button>
+    <div class="hint">സമയവും തീയതിയും തനിയെ വരും · സേവ് ചെയ്താൽ സ്ഥലവും പേരും ഒഴിയും, പേര് ബട്ടൺ അമർത്തി വേഗം എടുക്കാം</div>
+    <div style="text-align:center;margin-top:10px"><button class="small grey" id="editnames">പേരുകൾ മായ്ക്കാൻ ✕</button></div>
+  </div>
+
+  <div class="card" style="padding:10px 14px">
+    <div class="row">
+      <div><label style="margin-top:0">ദിവസം</label><select id="day"></select></div>
+      <div><label style="margin-top:0">വണ്ടി നമ്പർ</label><input type="text" id="vehicle" placeholder="KL 00 A 0000"></div>
+    </div>
+  </div>
+
+  <!-- Diesel -->
+  <div class="card" id="dieselCard">
+    <h2>⛽ ഡീസൽ അടിച്ചത്</h2>
+    <div class="row">
+      <input type="number" inputmode="decimal" id="dl" placeholder="ലിറ്റർ">
+      <input type="number" inputmode="decimal" id="da" placeholder="തുക ₹">
+    </div>
+    <button class="amber" id="dsave" style="margin-top:10px">ഡീസൽ സേവ്</button>
+    <div id="dlist" style="margin-top:10px"></div>
+  </div>
+
+  <div class="row" style="margin-bottom:14px">
+    <button class="green" id="wa">📤 WhatsApp</button>
+    <button class="grey" id="copy">📋 കോപ്പി</button>
+  </div>
+
+  <div class="card sum" id="sumCard" style="display:none"><h2>📊 ആകെ</h2><div id="sum"></div></div>
+
+  <div id="list"></div>
+
+  <div style="text-align:center;margin:20px 0">
+    <button class="small grey" id="clear">ഈ ദിവസത്തെ എല്ലാം മായ്ക്കുക</button>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<div id="cong"><div class="box"><div class="num" id="congNum"></div><div class="big" id="congBig"></div><div class="sub" id="congN"></div></div></div>
+
+<script>
+const TK='trips_v1', DK='diesel_v1', PK='places_v1', NK='people_v1';
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch(e) { return JSON.parse(d); } };
+let trips = load(TK,'[]'), diesel = load(DK,'[]'), places = load(PK,'[]'), people = load(NK,'[]');
+
+// first run: seed name lists from earlier trips
+if (!places.length) places = [...new Set(trips.map(t => t.place).filter(Boolean))];
+if (!people.length) people = [...new Set(trips.map(t => t.person).filter(Boolean))];
+
+const pad = n => String(n).padStart(2,'0');
+const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const timeStr = d => { let h = d.getHours(), m = d.getMinutes(); const ap = h>=12?'PM':'AM'; h = h%12||12; return pad(h)+':'+pad(m)+' '+ap; };
+const dateNice = s => { const [y,m,d] = s.split('-'); return d+'/'+m+'/'+y; };
+const num = v => (Math.round(v*100)/100).toLocaleString('en-IN');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const saveAll = () => {
+  localStorage.setItem(TK, JSON.stringify(trips));
+  localStorage.setItem(DK, JSON.stringify(diesel));
+  localStorage.setItem(PK, JSON.stringify(places));
+  localStorage.setItem(NK, JSON.stringify(people));
+};
+const toast = msg => { const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),1600); };
+
+let viewDate = todayStr();
+let curPlaces = [], curPeople = [];
+
+$('vehicle').value = localStorage.getItem('vehicle') || '';
+$('vehicle').addEventListener('input', () => localStorage.setItem('vehicle', $('vehicle').value));
+
+function dayTrips() { return trips.filter(t => t.date === viewDate); }
+function dayDiesel() { return diesel.filter(t => t.date === viewDate); }
+
+function sortedNames(list, key) {
+  const cnt = {};
+  trips.forEach(t => { if (t[key]) cnt[t[key]] = (cnt[t[key]]||0)+1; });
+  return [...list].sort((a,b) => (cnt[b]||0)-(cnt[a]||0) || a.localeCompare(b));
+}
+
+function renderChips() {
+  curPlaces = sortedNames(places,'place');
+  curPeople = sortedNames(people,'person');
+  const pv = $('place').value.trim(), nv = $('person').value.trim();
+  $('placeChips').innerHTML = curPlaces.map((n,i) => '<span class="chip'+(n===pv?' sel':'')+'" data-k="place" data-i="'+i+'">'+esc(n)+'<b class="x" data-x="1">✕</b></span>').join('');
+  $('personChips').innerHTML = curPeople.map((n,i) => '<span class="chip'+(n===nv?' sel':'')+'" data-k="person" data-i="'+i+'">'+esc(n)+'<b class="x" data-x="1">✕</b></span>').join('');
+}
+
+function renderDays() {
+  const today = todayStr();
+  const set = new Set([today, ...trips.map(t=>t.date), ...diesel.map(t=>t.date)]);
+  const dates = [...set].sort().reverse();
+  $('day').innerHTML = dates.map(d => '<option value="'+d+'"'+(d===viewDate?' selected':'')+'>'+dateNice(d)+(d===today?' (ഇന്ന്)':'')+'</option>').join('');
+}
+
+function render() {
+  const today = todayStr();
+  const isToday = viewDate === today;
+  $('hdate').textContent = dateNice(viewDate) + (isToday ? ' · ഇന്ന്' : '');
+  $('banner').style.display = isToday ? 'none' : 'block';
+  $('tripCard').style.display = isToday ? 'block' : 'none';
+  $('dieselCard').querySelectorAll('input,#dsave').forEach(e => e.style.display = isToday ? '' : 'none');
+  $('dieselCard').querySelector('.row').style.display = isToday ? 'flex' : 'none';
+  renderDays();
+  renderChips();
+
+  const list = dayTrips();
+  $('count').textContent = list.length;
+  $('save').textContent = 'സേവ് ✔  ട്രിപ്പ് ' + (list.length + 1);
+  // faded hint = what was entered last time
+  const last = trips[trips.length - 1];
+  $('place').placeholder = (last && last.place) || 'സ്ഥലം';
+  $('person').placeholder = (last && last.person) || 'പേര്';
+
+  // diesel list
+  const dd = dayDiesel();
+  $('dlist').innerHTML = dd.length ? dd.map(d =>
+    '<div class="card trip dsl" style="margin-bottom:8px"><div class="top"><span>⛽ '+(d.litres? num(d.litres)+' L':'')+(d.litres&&d.amount?' · ':'')+(d.amount?'₹'+num(d.amount):'')+'</span><span class="time">'+d.time+'</span></div>'+
+    (isToday?'<div style="text-align:right"><button class="del" data-dd="'+d.id+'">✕</button></div>':'')+'</div>'
+  ).join('') : '';
+
+  // summary
+  if (list.length) {
+    const groups = {};
+    list.forEach(t => { const k = (t.place||'-')+' – '+(t.person||'-'); groups[k] = (groups[k]||0)+1; });
+    $('sum').innerHTML = Object.entries(groups).map(([k,v]) => '<div><span>'+esc(k)+'</span><b>'+v+'</b></div>').join('') +
+      '<div><span><b style="color:#000">ആകെ ട്രിപ്പ്</b></span><b>'+list.length+'</b></div>';
+    $('sumCard').style.display = 'block';
+  } else { $('sumCard').style.display = 'none'; }
+
+  // trips (newest first)
+  if (!list.length) { $('list').innerHTML = '<div class="empty">ട്രിപ്പ് ഒന്നും ഇല്ല</div>'; return; }
+  $('list').innerHTML = list.map((t,i) => ({t,i})).reverse().map(({t,i}) =>
+    '<div class="card trip"><div class="top"><span>ട്രിപ്പ് '+(i+1)+'</span><span class="time">⏰ '+t.time+'</span></div>'+
+    '<div class="meta">📍 '+esc(t.place||'-')+'<br>👤 '+esc(t.person||'-')+' <small>· Red sand</small></div>'+
+    (isToday?'<div style="text-align:right"><button class="del" data-del="'+t.id+'">✕ മായ്ക്കുക</button></div>':'')+'</div>'
+  ).join('');
+}
+
+// ---- save trip ----
+let lock = false;
+$('save').onclick = () => {
+  if (lock) return;
+  const place = $('place').value.trim(), person = $('person').value.trim();
+  if (!place && !person) { toast('സ്ഥലമോ പേരോ എഴുതുക'); return; }
+  lock = true; setTimeout(() => lock = false, 600);
+  const now = new Date();
+  trips.push({ id: String(now.getTime()) + Math.floor(Math.random()*100), date: todayStr(), time: timeStr(now), place, person });
+  if (place && !places.includes(place)) places.push(place);
+  if (person && !people.includes(person)) people.push(person);
+  saveAll();
+  $('place').value = '';
+  $('person').value = '';
+  viewDate = todayStr();
+  render();
+  if (navigator.vibrate) navigator.vibrate(60);
+  congrats(dayTrips().length, timeStr(now));
+};
+
+const CONG_MSG = ['Congrats! 🎉', 'കലക്കി! 🔥', 'സൂപ്പർ! 💪', 'ഗംഭീരം! 🚛'];
+const MILE_MSG = ['അടിപൊളി', 'ഹമ്പടകള്ളാ', 'തകർത്തു മോനെ', 'ഹാർപ്പോ ഹിർറോ', 'ജമ്പിളി കമ്പിളി ഓഹോ'];  // 5, 10, 15, 20, 25 (then repeats)
+const CONG_PART = ['🎊', '✨', '🎉', '⭐', '🚛', '💥'];
+
+// ---- sound ----
+let soundOn = localStorage.getItem('sound') !== 'off';
+let actx = null;
+function tones(seq) {                              // seq: [[frequency, start, duration], ...]
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime;
+    seq.forEach(([f, s, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + s);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + s + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0 + s); o.stop(t0 + s + d + 0.05);
+    });
+  } catch (e) {}
+}
+function speak(text) {
+  if (!soundOn || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ml-IN'; u.rate = 1; u.pitch = 1.1; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function congrats(n, time) {
+  const c = $('cong');
+  const milestone = n % 5 === 0;                  // every 5th trip is special
+  const level = milestone ? (n / 5 - 1) % MILE_MSG.length : 0;
+  c.className = '';
+  c.querySelectorAll('.cf').forEach(e => e.remove());
+  void c.offsetWidth;                             // restart the animation
+  $('congBig').textContent = milestone ? '🏆 ' + MILE_MSG[level] + '! 🏆' : CONG_MSG[n % CONG_MSG.length];
+  $('congNum').textContent = n;
+  $('congN').textContent = 'ട്രിപ്പ് സേവ് ചെയ്തു ✔  ' + time;
+  if (milestone) {
+    const b = 523 * (1 + level * 0.12);           // jingle gets higher with each level
+    tones([[b, 0, .18], [b*1.25, .12, .18], [b*1.5, .24, .18], [b*2, .36, .45]]);
+    setTimeout(() => speak(MILE_MSG[level]), 350);
+  } else {
+    tones([[784, 0, .12], [1175, .1, .25]]);
+  }
+  const count = milestone ? 26 : 8;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.className = 'cf';
+    s.textContent = CONG_PART[Math.floor(Math.random() * CONG_PART.length)];
+    s.style.setProperty('--x', Math.round(Math.random() * 360 - 180) + 'px');
+    s.style.setProperty('--y', -Math.round(100 + Math.random() * 260) + 'px');
+    s.style.setProperty('--d', (Math.random() * 0.3).toFixed(2) + 's');
+    c.appendChild(s);
+  }
+  c.classList.add('v' + (n % 4), 'go');
+  if (milestone) c.classList.add('gold', 'long');
+  if (milestone && navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 160]);
+}
+
+// ---- diesel ----
+$('dsave').onclick = () => {
+  const l = parseFloat($('dl').value), a = parseFloat($('da').value);
+  if (!(l > 0) && !(a > 0)) { toast('ലിറ്ററോ തുകയോ എഴുതുക'); return; }
+  const now = new Date();
+  diesel.push({ id: String(now.getTime()), date: todayStr(), time: timeStr(now), litres: l>0?l:0, amount: a>0?a:0 });
+  saveAll(); $('dl').value = ''; $('da').value = '';
+  viewDate = todayStr(); render(); toast('ഡീസൽ സേവ് ചെയ്തു ✔');
+};
+
+// ---- chips & deletes ----
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-x]');
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    const k = chip.dataset.k, i = +chip.dataset.i;
+    const name = (k==='place' ? curPlaces : curPeople)[i];
+    if (x && document.body.classList.contains('editing')) {
+      if (confirm('"'+name+'" പട്ടികയിൽ നിന്ന് മായ്ക്കണോ?')) {
+        if (k==='place') places = places.filter(n => n !== name); else people = people.filter(n => n !== name);
+        saveAll(); renderChips();
+      }
+      return;
+    }
+    $(k).value = name; renderChips(); return;
+  }
+  const del = e.target.closest('[data-del]');
+  if (del && confirm('ഈ ട്രിപ്പ് മായ്ക്കണോ?')) { trips = trips.filter(t => t.id !== del.dataset.del); saveAll(); render(); return; }
+  const dd = e.target.closest('[data-dd]');
+  if (dd && confirm('ഈ ഡീസൽ എൻട്രി മായ്ക്കണോ?')) { diesel = diesel.filter(t => t.id !== dd.dataset.dd); saveAll(); render(); }
+});
+$('place').addEventListener('input', renderChips);
+$('person').addEventListener('input', renderChips);
+$('editnames').onclick = () => document.body.classList.toggle('editing');
+$('day').onchange = () => { viewDate = $('day').value; render(); };
+
+$('clear').onclick = () => {
+  if (!dayTrips().length && !dayDiesel().length) { toast('മായ്ക്കാൻ ഒന്നും ഇല്ല'); return; }
+  if (!confirm('ഈ ദിവസത്തെ എല്ലാ ട്രിപ്പും ഡീസലും മായ്ക്കണോ?')) return;
+  if (!confirm('⚠️ ഉറപ്പാണോ? ' + dateNice(viewDate) + ' ലെ ' + dayTrips().length + ' ട്രിപ്പും ഡീസലും പൂർണമായി മായും. തിരിച്ചെടുക്കാൻ പറ്റില്ല.')) return;
+  trips = trips.filter(t => t.date !== viewDate);
+  diesel = diesel.filter(t => t.date !== viewDate);
+  saveAll(); render(); toast('എല്ലാം മായ്ച്ചു');
+};
+
+// ---- report ----
+function report() {
+  const list = dayTrips(), dd = dayDiesel(), v = $('vehicle').value.trim();
+  let s = '🚛 *ട്രിപ്പ് റിപ്പോർട്ട്*\n📅 ' + dateNice(viewDate) + (v ? '\n🔢 ' + v : '') + '\n';
+  if (dd.length) {
+    s += '\n⛽ *ഡീസൽ*\n';
+    let tl = 0, ta = 0;
+    dd.forEach(d => { tl += d.litres||0; ta += d.amount||0;
+      s += '• ' + [d.litres ? num(d.litres)+' L' : '', d.amount ? '₹'+num(d.amount) : ''].filter(Boolean).join(' – ') + '\n'; });
+    s += 'ആകെ: ' + (tl?num(tl)+' L':'') + (tl&&ta?' / ':'') + (ta?'₹'+num(ta):'') + '\n';
+  }
+  s += '\n🚛 *ട്രിപ്പ് (Red sand)*\n';
+  if (!list.length) return s + 'ട്രിപ്പ് ഇല്ല';
+  list.forEach((t,i) => { s += (i+1) + '. ' + (t.place||'-') + ' – ' + (t.person||'-') + '\n'; });
+  const groups = {};
+  list.forEach(t => { const k = (t.place||'-')+' – '+(t.person||'-'); groups[k] = (groups[k]||0)+1; });
+  s += '\n📊 *ആകെ*\n';
+  Object.entries(groups).forEach(([k,n]) => s += k + ': ' + n + '\n');
+  return s + '\n*ആകെ ട്രിപ്പ്: ' + list.length + '*';
+}
+$('wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(report()), '_blank');
+$('copy').onclick = async () => {
+  const text = report();
+  try { await navigator.clipboard.writeText(text); }
+  catch(e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('കോപ്പി ചെയ്തു ✔');
+};
+
+// when the date changes while the app is open, jump to the new today
+let lastToday = todayStr();
+setInterval(() => { const t = todayStr(); if (t !== lastToday) { if (viewDate === lastToday) viewDate = t; lastToday = t; render(); } }, 30000);
+
+$('snd').textContent = soundOn ? '🔊' : '🔇';
+$('snd').onclick = () => {
+  soundOn = !soundOn;
+  localStorage.setItem('sound', soundOn ? 'on' : 'off');
+  $('snd').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) tones([[784, 0, .12], [1175, .1, .25]]); else if ('speechSynthesis' in window) speechSynthesis.cancel();
+  toast(soundOn ? 'ശബ്ദം ഓൺ' : 'ശബ്ദം ഓഫ്');
+};
+
+saveAll();
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
