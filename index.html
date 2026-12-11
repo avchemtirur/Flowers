@@ -55,23 +55,42 @@
   .banner { background:#fff3cd; color:#664d03; padding:12px; border-radius:12px; margin-bottom:14px; font-size:.8rem; text-align:center; }
   .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:12px 22px; border-radius:30px; opacity:0; transition:.3s; pointer-events:none; z-index:9; font-size:.9rem; white-space:nowrap; }
   .toast.show { opacity:1; }
-  #cong { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:20; opacity:0; }
-  #cong .box { background:rgba(46,125,50,.96); color:#fff; padding:22px 28px; border-radius:22px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+  .sndbtn { width:2.2rem; height:2.2rem; padding:0; font-size:1.1rem; border-radius:50%; background:rgba(255,255,255,.22); }
+  /* bigger trip entry */
+  #tripCard h2 { font-size:1.3rem; }
+  #tripCard label { font-size:.9rem; margin-top:14px; }
+  #tripCard input { font-size:1.3rem; padding:15px 14px; }
+  #tripCard .chip { font-size:1.1rem; padding:10px 18px; }
+  input::placeholder { color:#bdbdbd; opacity:1; }
+
+  /* congrats animation (changes with trip number) */
+  #cong { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:20; opacity:0; overflow:hidden; }
+  #cong .box { background:rgba(46,125,50,.96); color:#fff; padding:24px 28px; border-radius:22px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.35); max-width:92vw; }
+  #cong.gold .box { background:linear-gradient(135deg,#f9a825,#e65100); }
   #cong .big { font-size:1.5rem; font-weight:900; }
+  #cong.gold .big { font-size:1.7rem; }
   #cong .sub { font-size:.8rem; margin-top:6px; }
-  #cong .cf { position:absolute; font-size:1.6rem; opacity:0; }
-  #cong.go { animation:congBox 1.4s ease forwards; }
-  #cong.go .box { animation:congPop .6s cubic-bezier(.2,1.6,.4,1); }
-  #cong.go .cf { animation:congFly 1.2s ease-out var(--d) forwards; }
-  @keyframes congBox { 0%{opacity:0} 10%{opacity:1} 80%{opacity:1} 100%{opacity:0} }
-  @keyframes congPop { 0%{transform:scale(.3)} 100%{transform:scale(1)} }
-  @keyframes congFly { 0%{opacity:1;transform:translate(0,0) scale(.6)} 100%{opacity:0;transform:translate(var(--x),-180px) scale(1.4) rotate(40deg)} }
+  #cong .cf { position:absolute; font-size:1.6rem; opacity:0; left:50%; top:50%; }
+  #cong.go { animation:congBox 1.5s ease forwards; }
+  #cong.go.long { animation-duration:2.6s; }
+  #cong.go .cf { animation:congFly 1.3s ease-out var(--d) forwards; }
+  #cong.v0.go .box { animation:cPop .6s cubic-bezier(.2,1.6,.4,1); }
+  #cong.v1.go .box { animation:cSlide .6s cubic-bezier(.2,1.2,.4,1); }
+  #cong.v2.go .box { animation:cSpin .8s cubic-bezier(.2,1.2,.4,1); }
+  #cong.v3.go .box { animation:cBounce .9s ease; }
+  @keyframes congBox { 0%{opacity:0} 8%{opacity:1} 85%{opacity:1} 100%{opacity:0} }
+  @keyframes cPop { 0%{transform:scale(.2)} 100%{transform:scale(1)} }
+  @keyframes cSlide { 0%{transform:translateX(-110vw)} 100%{transform:translateX(0)} }
+  @keyframes cSpin { 0%{transform:rotate(-540deg) scale(.1)} 100%{transform:rotate(0) scale(1)} }
+  @keyframes cBounce { 0%{transform:translateY(70vh)} 40%{transform:translateY(-40px)} 60%{transform:translateY(18px)} 80%{transform:translateY(-8px)} 100%{transform:translateY(0)} }
+  @keyframes congFly { 0%{opacity:1;transform:translate(-50%,-50%) scale(.6)} 100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.5) rotate(60deg)} }
 </style>
 </head>
 <body>
 <header>
   <img src="icon-192.png" alt="">
   <div class="t"><h1>ട്രിപ്പ് ബുക്ക്</h1><div class="d" id="hdate"></div></div>
+  <button class="sndbtn" id="snd" aria-label="sound">🔊</button>
   <span class="count" id="count">0</span>
 </header>
 
@@ -127,10 +146,7 @@
   </div>
 </main>
 <div class="toast" id="toast"></div>
-<div id="cong"><div class="box"><div class="big">🎉 Congrats! 🎉</div><div class="sub" id="congN"></div></div>
-  <span class="cf" style="--x:-120px;--d:0s">🎊</span><span class="cf" style="--x:-60px;--d:.1s">✨</span>
-  <span class="cf" style="--x:0px;--d:.05s">🎉</span><span class="cf" style="--x:60px;--d:.15s">✨</span>
-  <span class="cf" style="--x:120px;--d:.08s">🎊</span></div>
+<div id="cong"><div class="box"><div class="big" id="congBig"></div><div class="sub" id="congN"></div></div></div>
 
 <script>
 const TK='trips_v1', DK='diesel_v1', PK='places_v1', NK='people_v1';
@@ -200,6 +216,10 @@ function render() {
   const list = dayTrips();
   $('count').textContent = list.length;
   $('save').textContent = 'സേവ് ✔  ട്രിപ്പ് ' + (list.length + 1);
+  // faded hint = what was entered last time
+  const last = trips[trips.length - 1];
+  $('place').placeholder = (last && last.place) || 'സ്ഥലം';
+  $('person').placeholder = (last && last.person) || 'പേര്';
 
   // diesel list
   const dd = dayDiesel();
@@ -246,12 +266,69 @@ $('save').onclick = () => {
   congrats(dayTrips().length, timeStr(now));
 };
 
+const CONG_MSG = ['Congrats! 🎉', 'കലക്കി! 🔥', 'സൂപ്പർ! 💪', 'ഗംഭീരം! 🚛'];
+const MILE_MSG = ['അടിപൊളി', 'ഹമ്പടകള്ളാ', 'തകർത്തു മോനെ', 'ഹാർപ്പോ ഹിർറോ', 'ജമ്പിളി കമ്പിളി ഓഹോ'];  // 5, 10, 15, 20, 25 (then repeats)
+const CONG_PART = ['🎊', '✨', '🎉', '⭐', '🚛', '💥'];
+
+// ---- sound ----
+let soundOn = localStorage.getItem('sound') !== 'off';
+let actx = null;
+function tones(seq) {                              // seq: [[frequency, start, duration], ...]
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime;
+    seq.forEach(([f, s, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + s);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + s + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0 + s); o.stop(t0 + s + d + 0.05);
+    });
+  } catch (e) {}
+}
+function speak(text) {
+  if (!soundOn || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ml-IN'; u.rate = 1; u.pitch = 1.1; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
 function congrats(n, time) {
   const c = $('cong');
-  $('congN').textContent = 'ട്രിപ്പ് ' + n + ' സേവ് ചെയ്തു ✔  ' + time;
-  c.classList.remove('go');
-  void c.offsetWidth;            // restart the animation
-  c.classList.add('go');
+  const milestone = n % 5 === 0;                  // every 5th trip is special
+  const level = milestone ? (n / 5 - 1) % MILE_MSG.length : 0;
+  c.className = '';
+  c.querySelectorAll('.cf').forEach(e => e.remove());
+  void c.offsetWidth;                             // restart the animation
+  $('congBig').textContent = milestone ? '🏆 ' + MILE_MSG[level] + '! 🏆' : CONG_MSG[n % CONG_MSG.length];
+  $('congN').textContent = (milestone ? n + ' ട്രിപ്പ് തികഞ്ഞു · ' : '') + 'ട്രിപ്പ് ' + n + ' സേവ് ചെയ്തു ✔  ' + time;
+  if (milestone) {
+    const b = 523 * (1 + level * 0.12);           // jingle gets higher with each level
+    tones([[b, 0, .18], [b*1.25, .12, .18], [b*1.5, .24, .18], [b*2, .36, .45]]);
+    setTimeout(() => speak(MILE_MSG[level]), 350);
+  } else {
+    tones([[784, 0, .12], [1175, .1, .25]]);
+  }
+  const count = milestone ? 26 : 8;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.className = 'cf';
+    s.textContent = CONG_PART[Math.floor(Math.random() * CONG_PART.length)];
+    s.style.setProperty('--x', Math.round(Math.random() * 360 - 180) + 'px');
+    s.style.setProperty('--y', -Math.round(100 + Math.random() * 260) + 'px');
+    s.style.setProperty('--d', (Math.random() * 0.3).toFixed(2) + 's');
+    c.appendChild(s);
+  }
+  c.classList.add('v' + (n % 4), 'go');
+  if (milestone) c.classList.add('gold', 'long');
+  if (milestone && navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 160]);
 }
 
 // ---- diesel ----
@@ -307,12 +384,12 @@ function report() {
     s += '\n⛽ *ഡീസൽ*\n';
     let tl = 0, ta = 0;
     dd.forEach(d => { tl += d.litres||0; ta += d.amount||0;
-      s += '• ' + d.time + (d.litres?' – '+num(d.litres)+' L':'') + (d.amount?' – ₹'+num(d.amount):'') + '\n'; });
+      s += '• ' + [d.litres ? num(d.litres)+' L' : '', d.amount ? '₹'+num(d.amount) : ''].filter(Boolean).join(' – ') + '\n'; });
     s += 'ആകെ: ' + (tl?num(tl)+' L':'') + (tl&&ta?' / ':'') + (ta?'₹'+num(ta):'') + '\n';
   }
   s += '\n🚛 *ട്രിപ്പ് (Red sand)*\n';
   if (!list.length) return s + 'ട്രിപ്പ് ഇല്ല';
-  list.forEach((t,i) => { s += (i+1) + '. ' + t.time + ' – ' + (t.place||'-') + ' – ' + (t.person||'-') + '\n'; });
+  list.forEach((t,i) => { s += (i+1) + '. ' + (t.place||'-') + ' – ' + (t.person||'-') + '\n'; });
   const groups = {};
   list.forEach(t => { const k = (t.place||'-')+' – '+(t.person||'-'); groups[k] = (groups[k]||0)+1; });
   s += '\n📊 *ആകെ*\n';
@@ -330,6 +407,15 @@ $('copy').onclick = async () => {
 // when the date changes while the app is open, jump to the new today
 let lastToday = todayStr();
 setInterval(() => { const t = todayStr(); if (t !== lastToday) { if (viewDate === lastToday) viewDate = t; lastToday = t; render(); } }, 30000);
+
+$('snd').textContent = soundOn ? '🔊' : '🔇';
+$('snd').onclick = () => {
+  soundOn = !soundOn;
+  localStorage.setItem('sound', soundOn ? 'on' : 'off');
+  $('snd').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) tones([[784, 0, .12], [1175, .1, .25]]); else if ('speechSynthesis' in window) speechSynthesis.cancel();
+  toast(soundOn ? 'ശബ്ദം ഓൺ' : 'ശബ്ദം ഓഫ്');
+};
 
 saveAll();
 render();
