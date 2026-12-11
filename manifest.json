@@ -1,6 +1,6 @@
 {
-  "name": "ട്രിപ്പ് ബുക്ക്",
-  "short_name": "ട്രിപ്പ്",
+  "name": "Flowers",
+  "short_name": "Flowers",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
