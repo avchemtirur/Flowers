@@ -7,7 +7,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>ട്രിപ്പ് ബുക്ക്</title>
+<title>Flowers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap" rel="stylesheet">
 <style>
   :root { --red:#c62828; --dark:#1b1b1b; --bg:#f1f1f1; --card:#fff; --green:#2e7d32; --amber:#e65100; --grey:#555; }
   html { font-size: 24px; }
@@ -17,6 +19,8 @@
   header img { width:2.2rem; height:2.2rem; border-radius:10px; }
   header .t { flex:1; line-height:1.15; }
   header h1 { font-size:1.1rem; margin:0; }
+  header h1.logo { display:inline-block; background:#111; border-radius:12px; padding:2px 12px 4px; font-family:"Alfa Slab One","Rockwell","Clarendon","Roboto Slab",Georgia,serif; font-weight:900; font-size:1.05rem; letter-spacing:1px; line-height:1.25; }
+  .logo i { font-style:normal; color:var(--c); text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff; }
   header .d { font-size:.7rem; opacity:.9; }
   header .count { background:#fff; color:var(--red); border-radius:30px; padding:2px 16px; font-weight:800; font-size:1.2rem; }
   main { padding:12px; max-width:700px; margin:auto; }
@@ -33,7 +37,7 @@
   button.grey { background:var(--grey); }
   button.amber { background:var(--amber); }
   button.small { padding:8px 14px; font-size:.7rem; width:auto; }
-  .save { font-size:1.15rem; padding:20px; margin-top:12px; }
+  .save { font-size:1.2rem; padding:31px 20px; margin-top:12px; background:var(--green); box-shadow:0 4px 0 #1b5e20; }
   .hint { font-size:.62rem; color:#777; margin-top:6px; text-align:center; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .chip { background:#eee; border:2px solid #ddd; border-radius:30px; padding:8px 14px; font-size:.85rem; font-weight:600; }
@@ -91,7 +95,7 @@
 <body>
 <header>
   <img src="icon-192.png" alt="">
-  <div class="t"><h1>ട്രിപ്പ് ബുക്ക്</h1><div class="d" id="hdate"></div></div>
+  <div class="t"><h1 class="logo"><i style="--c:#a64ca6">F</i><i style="--c:#d6334f">L</i><i style="--c:#ee4b35">O</i><i style="--c:#f7a520">W</i><i style="--c:#17b55a">E</i><i style="--c:#10c3c6">R</i><i style="--c:#1f9be3">S</i></h1><div class="d" id="hdate"></div></div>
   <button class="sndbtn" id="snd" aria-label="sound">🔊</button>
   <span class="count" id="count">0</span>
 </header>
